@@ -1,0 +1,261 @@
+/* ==========================================================
+   English Baby Boom — первый экран, вариант 3 «Строгий»
+   Правки Толеби 19.12: шапка обычной строкой (без повёрнутого логотипа
+   и полосы слева), без линий сетки и подписей внизу, шрифты как у
+   giaclinic.ru (Manrope), курсив-акцент как на его скрине (тонкий
+   контрастный курсив), скругления меньше (12), фото живее.
+
+   Сетка: макет 1440×820. Шапка 84, поля 32. Видео 600, между колонками 40,
+          справа колонка: строка «Дети от 2,5 лет», заголовок, описание,
+          фото Ольги с детьми, кнопка. Низ видео = низ кнопки.
+   Шрифты: Manrope 400 / 500 (казахские буквы, которых нет в Manrope,
+           берёт Onest); Noto Serif Display курсив 400 — «с нуля»
+   Шкала: 15 / 18 / 24 / 56 (H1)
+   Цвета (роли):
+     --bg #FBF6F0 фон · --ink #22304A текст · --ink-2 описание
+     --orange #EA5F27 кнопки и курсив · --sand #EADCCD заглушки
+   Радиусы: 6 фото в заголовке / 8 квадрат в кнопке и звук / 12 видео, фото, кнопки
+   Тени и линии: нет. Кривая: cubic-bezier(.22,1,.36,1)
+   ========================================================== */
+
+:root{
+  color-scheme:light;
+  --bg:#FBF6F0;
+  --paper:#FBF6F0;
+  --sand:#EADCCD;
+  --ink:#22304A;
+  --ink-2:rgba(34,48,74,.74);
+  --ink-3:rgba(34,48,74,.52);
+  --line:rgba(34,48,74,.16);
+  --orange:#EA5F27;
+  --orange-2:#D24E1A;
+  --r:12px;
+  --sans:Manrope,Onest,system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--sans);overflow-x:clip}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+
+/* ---------- экран ---------- */
+.frame{display:flex;flex-direction:column;height:var(--H,100svh);min-height:720px;overflow:clip}
+
+/* шапка: логотип слева, разделы по центру, связь и запись справа */
+.bar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;height:84px;padding:0 32px;font-size:15px;font-weight:500}
+.bar__logo img{width:190px;height:auto}
+.menu{display:flex;gap:30px}
+.menu a{white-space:nowrap;transition:color 320ms var(--ease)}
+.bar__end{display:flex;align-items:center;justify-content:flex-end;gap:24px}
+.bar__tel{white-space:nowrap;transition:color 320ms var(--ease)}
+/* язык: активный подчёркнут, линия переезжает */
+.lang{position:relative;display:flex;gap:2px}
+.lang::before{content:"";position:absolute;bottom:3px;left:0;width:var(--lw,0);height:1.5px;background:var(--ink);
+  transform:translateX(var(--lx,0));transition:transform 560ms var(--ease),width 560ms var(--ease)}
+.lang.no-anim::before{transition:none}
+.lang button{padding:6px 6px;font-size:15px;font-weight:500;color:var(--ink-3);transition:color 420ms var(--ease)}
+.lang button[aria-pressed="true"]{color:var(--ink)}
+.bar__cta{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:10px;background:var(--orange);color:#FFF8F2;white-space:nowrap;transition:background-color 320ms var(--ease)}
+.burger{display:none;position:relative;width:40px;height:40px}
+.burger i{position:absolute;left:11px;right:11px;height:1.5px;background:var(--ink)}
+.burger i:first-child{top:16px}.burger i:last-child{top:23px}
+
+/* ---------- рабочее поле ---------- */
+.stage{flex:1;display:grid;grid-template-columns:600px 1fr;gap:40px;padding:4px 32px 32px;min-height:0}
+.vid{position:relative;margin:0;border-radius:var(--r);overflow:hidden;background:var(--sand)}
+.vcard__v{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.vid__cap{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;height:44px;padding:0 16px;border-radius:8px;background:var(--paper);font-size:15px;font-weight:500}
+.snd{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--paper);transition:background-color 320ms var(--ease)}
+.snd svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke 320ms}
+.snd svg path:first-child{fill:var(--ink);transition:fill 320ms}
+.snd .w{display:none}
+.snd[aria-pressed="true"] .w{display:block}
+.snd[aria-pressed="true"] .x{display:none}
+
+.col{display:flex;flex-direction:column;min-height:0}
+.kicker{margin:0;font-size:15px;font-weight:500;color:var(--ink-2)}
+.h1{margin:14px 0 0;font-weight:500;font-size:56px;line-height:1.02;letter-spacing:-.04em;hyphens:none;text-wrap:pretty}
+/* маленькие фото детей с урока между словами */
+.pic{display:inline-block;width:1.6em;height:.8em;margin:0 .03em;vertical-align:-.05em;border-radius:6px;overflow:hidden;background:var(--sand)}
+.pic img{width:100%;height:100%;object-fit:cover}
+/* тонкий контрастный курсив — как на скрине Толеби */
+.it{font:italic 400 1.04em/0.9 "Noto Serif Display",Georgia,serif;letter-spacing:-.02em;color:var(--orange)}
+.lead{margin:18px 0 0;font-size:18px;line-height:1.42;color:var(--ink-2);text-wrap:pretty}
+
+.photo{position:relative;flex:1;min-height:150px;margin:24px 0 0}
+.photo__img{position:absolute;inset:0;z-index:1;border-radius:var(--r);overflow:hidden;background:var(--sand)}
+.photo__img img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+/* акварельный цветок выглядывает из-за фото */
+.photo__aq{position:absolute;z-index:0;width:120px;right:28px;top:-62px;transform:rotate(12deg);pointer-events:none;user-select:none}
+
+/* большая кнопка */
+.go{
+  position:relative;isolation:isolate;display:flex;align-items:center;gap:16px;
+  min-height:84px;margin-top:16px;padding:12px 12px 12px 32px;border-radius:var(--r);background:var(--orange);color:#FFF8F2;
+}
+.go__fill{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--orange-2);
+  clip-path:inset(0 100% 0 0 round 12px);transition:clip-path 600ms var(--ease)}
+.go__label{flex:1;font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.go__tag{font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.82;white-space:nowrap}
+.go__sq{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:8px;background:#FFF8F2}
+.go__sq svg{width:22px;height:22px;fill:none;stroke:var(--orange);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform 520ms var(--ease)}
+
+html[lang=kk] .menu{gap:22px}
+html[lang=kk] .h1{font-size:52px}
+
+.btn{
+  position:relative;isolation:isolate;
+  display:inline-flex;align-items:center;gap:30px;min-height:68px;padding:8px 8px 8px 30px;
+  border-radius:var(--r);background:var(--orange);color:#FFF8F2;text-align:left;
+}
+.btn__fill{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--orange-2);
+  clip-path:inset(0 100% 0 0 round 12px);transition:clip-path 500ms var(--ease)}
+.btn__label{font-size:18px;font-weight:500;line-height:1.2;letter-spacing:-.01em}
+/* «с Ольгой Ким» — плашка у правого края кнопки, без фото */
+.btn__tag{
+  position:absolute;right:22px;top:0;transform:translateY(-58%) rotate(3deg);
+  display:flex;align-items:center;height:30px;padding:0 13px;border-radius:999px;
+  background:var(--paper);color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap;
+}
+/* белый кругляш со стрелкой внутри кнопки */
+.btn__dot{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:8px;background:#FFF8F2}
+.btn__dot svg{stroke:var(--orange)!important}
+.btn__dot svg{width:22px;height:22px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform 520ms var(--ease)}
+
+/* ---------- поп-ап записи ----------
+   Та же система: бумажный фон, радиус 32 как у фото, поля и кнопка капсулой,
+   акварельное сердце выглядывает из угла (как в заголовке). Затемнение сплошное, без размытия. */
+.dlg{
+  width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+  padding:44px 40px 40px;border:0;border-radius:var(--r);overflow:visible;
+  background:var(--paper);color:var(--ink);
+  opacity:1;transform:none;
+  transition:opacity 420ms var(--ease),transform 520ms var(--ease),overlay 420ms allow-discrete,display 420ms allow-discrete;
+}
+.dlg:not([open]){opacity:0;transform:translateY(24px)}
+@starting-style{.dlg[open]{opacity:0;transform:translateY(24px)}}
+.dlg::backdrop{background:rgba(34,48,74,.48);transition:background-color 420ms var(--ease),overlay 420ms allow-discrete,display 420ms allow-discrete}
+@starting-style{.dlg[open]::backdrop{background:rgba(34,48,74,0)}}
+.dlg-open{overflow:hidden}
+.dlg__form,.dlg__ok{max-height:calc(100dvh - 24px - 84px);overflow:auto;margin:-4px;padding:4px}
+.dlg__paint{position:absolute;width:92px;left:-34px;top:-36px;transform:rotate(-14deg);pointer-events:none;user-select:none}
+.dlg__x{
+  position:absolute;top:16px;right:16px;z-index:1;display:grid;place-items:center;
+  width:44px;height:44px;border-radius:8px;background:var(--sand);
+  transition:background-color 320ms var(--ease),color 320ms;
+}
+.dlg__x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.dlg__t{margin:0;padding-right:48px;font-size:34px;font-weight:500;line-height:1;letter-spacing:-.04em;text-wrap:balance}
+.dlg__list{margin:22px 0 0;padding:0;list-style:none;font-size:16px;line-height:1.45;color:var(--ink-2)}
+.dlg__list li{padding:11px 0;border-top:1px dashed var(--line);text-wrap:pretty}
+.dlg__list li:last-child{border-bottom:1px dashed var(--line)}
+.dlg__price{display:flex;align-items:baseline;gap:10px;margin:18px 0 0;font-size:16px}
+.dlg__price i{flex:1;border-bottom:1px dotted var(--line);transform:translateY(-4px)}
+.dlg__price b{font-size:20px;font-weight:500;white-space:nowrap}
+.dlg__fields{display:grid;gap:10px;margin-top:22px}
+.fld{
+  width:100%;height:56px;padding:0 20px;border-radius:10px;border:1px solid var(--line);
+  background:var(--bg);font:inherit;font-size:16px;color:var(--ink);
+  transition:border-color 320ms var(--ease);
+}
+.fld::placeholder{color:var(--ink-3)}
+.fld:focus{outline:none;border-color:var(--ink)}
+.fld:focus-visible{outline:none}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--ink-2);cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+/* широкая кнопка: слева до текста столько же, сколько от текста до кружка — визуально по центру */
+.btn--wide{display:grid;grid-template-columns:1fr auto 1fr auto;width:100%;gap:0;padding:8px 8px 8px 0;margin-top:22px}
+.btn--wide .btn__label{grid-column:2;text-align:center}
+.btn--wide .btn__dot{grid-column:4}
+.dlg__txt{margin:16px 0 0;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.dlg__steps{margin:22px 0 0;padding:0;list-style:none;counter-reset:s}
+.dlg__steps li{position:relative;display:grid;gap:2px;padding:12px 0 12px 46px;border-top:1px dashed var(--line);counter-increment:s}
+.dlg__steps li::before{
+  content:counter(s);position:absolute;left:0;top:12px;display:grid;place-items:center;
+  width:30px;height:30px;border-radius:999px;background:var(--sand);font-size:14px;font-weight:500;
+}
+.dlg__steps b{font-weight:500;font-size:16px}
+.dlg__steps span{font-size:14px;line-height:1.45;color:var(--ink-2)}
+
+/* ---------- наведение (только мышь) ---------- */
+@media (hover:hover) and (pointer:fine){
+  .menu a:hover,.bar__tel:hover{color:var(--orange)}
+  .bar__cta:hover{background:var(--orange-2)}
+  .lang button:hover{color:var(--ink)}
+  .go:hover .go__fill{clip-path:inset(0 0 0 0 round 12px)}
+  .go:hover .go__sq svg{transform:translateX(4px)}
+  .btn:hover .btn__fill{clip-path:inset(0 0 0 0 round 12px)}
+  .btn:hover .btn__dot svg{transform:translateX(4px)}
+  .snd:hover{background:var(--ink)}
+  .snd:hover svg{stroke:var(--paper)}
+  .snd:hover svg path:first-child{fill:var(--paper)}
+  .dlg__x:hover{background:var(--ink);color:var(--paper)}
+}
+
+/* ---------- появление ---------- */
+.js .rise{opacity:0;transform:translateY(20px);filter:blur(8px)}
+.js .is-in .rise{opacity:1;transform:none;filter:blur(0);
+  transition:opacity 1000ms var(--ease) var(--d,0ms),transform 1000ms var(--ease) var(--d,0ms),filter 1000ms var(--ease) var(--d,0ms)}
+.d1{--d:150ms}.d2{--d:380ms}.d3{--d:560ms}
+/* видео открывается сверху вниз, как шторка */
+.js .vid{clip-path:inset(0 0 100% 0 round 12px)}
+.js .is-in .vid{clip-path:inset(0 0 0 0 round 12px);transition:clip-path 1400ms var(--ease) 300ms,opacity 1000ms var(--ease) 300ms}
+.js .photo__aq{opacity:0;scale:.7}
+.js .is-in .photo__aq{opacity:1;scale:1;transition:opacity 1200ms var(--ease) 1300ms,scale 1400ms var(--ease) 1300ms}
+
+@media (prefers-reduced-motion:reduce){
+  .js .rise,.js .vid,.js .photo__aq{opacity:1;transform:none;filter:none;clip-path:none;scale:1;transition:none!important}
+  .go__fill,.btn__fill,.go__sq svg,.btn__dot svg,.dlg,.dlg::backdrop,.lang::before{transition:none}
+}
+
+/* ---------- телефон и планшет (до 999 px, масштаба нет) ---------- */
+@media (max-width:999px){
+  .frame{display:block;height:auto;min-height:0}
+  .menu,.bar__tel,.bar__cta{display:none}
+  .bar{grid-template-columns:auto 1fr;height:60px;padding:0 12px 0 20px;position:sticky;top:0;z-index:5;background:var(--bg)}
+  .bar__logo img{width:150px;height:auto}
+  .bar__end{gap:10px}
+  .burger{display:block}
+  .stage{display:flex;flex-direction:column;gap:0;padding:24px 20px 0}
+  .col{display:contents}
+  .kicker{order:0;font-size:14px}
+  .h1{order:1;margin:10px 0 0;font-size:clamp(28px,9vw,52px);line-height:1.04}
+  .lead{order:2;margin-top:14px;font-size:16px}
+  .br-d{display:none}
+  .go{order:3;margin-top:24px;min-height:72px;padding:8px 8px 8px 22px;gap:10px}
+  .go__label{font-size:18px}
+  .go__tag{display:none}
+  .go__sq{width:56px;height:56px}
+  .vid{order:4;margin-top:20px;aspect-ratio:4/5}
+  .vid{margin-bottom:24px}
+  .photo{display:none}   /* на телефоне только заголовок, описание, кнопка и видео */
+  /* .col здесь display:contents — сам он не анимируется, поэтому проявляем его детей по очереди */
+  .js .col.rise{opacity:1;transform:none;filter:none}
+  .js .col>*{opacity:0;transform:translateY(16px);filter:blur(6px)}
+  .js .is-in .col>*{opacity:1;transform:none;filter:blur(0);
+    transition:opacity 900ms var(--ease) var(--m,0ms),transform 900ms var(--ease) var(--m,0ms),filter 900ms var(--ease) var(--m,0ms)}
+  .kicker{--m:120ms}.h1{--m:240ms}.lead{--m:380ms}.go{--m:520ms}
+  .js .is-in .vid{transition:clip-path 1300ms var(--ease) 640ms,opacity 900ms var(--ease) 640ms,transform 900ms var(--ease) 640ms,filter 900ms var(--ease) 640ms}
+  html[lang=kk] .h1{font-size:clamp(30px,8.8vw,48px)}
+  .dlg{padding:36px 20px 22px}
+  .dlg__t{font-size:26px}
+  .dlg__paint{width:68px;left:-10px;top:-30px}
+  .dlg__x{top:12px;right:12px}
+}
+@media (min-width:640px) and (max-width:999px){
+  .stage{max-width:640px;margin-inline:auto}
+}
+@media (max-width:360px){
+  .bar__logo img{width:128px}
+  .kicker{font-size:12.5px}
+  .h1{font-size:27px}
+  .go{padding-left:18px}
+  .go__label{font-size:14.5px;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce) and (max-width:999px){
+  .js .col>*{opacity:1;transform:none;filter:none;transition:none!important}
+}

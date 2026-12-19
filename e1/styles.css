@@ -2,7 +2,7 @@
    English Baby Boom — первый экран, вариант 1
    Основа: gorodetstva.ru (нюд, акварель в буквах, крупное фото)
 
-   Сетка: контейнер 1320 + поля 40 (моб. 20), 12 колонок, межколонник 24
+   Сетка: контейнер 1376 + поля 32 (моб. 20), 12 колонок, межколонник 24 (20.12: шире, как у вариантов 2 и 3)
    Шрифт: Onest 400 / 500 — одна семья, контраст размером
    Шкала: 13 / 15 / 17 / 20 / clamp(H1)
    Цвета (роли):
@@ -26,8 +26,8 @@
   --ink-3:rgba(34,48,74,.56);
   --line:rgba(34,48,74,.28);
   --ease:cubic-bezier(.22,1,.36,1);
-  --pad:40px;
-  --max:1320px;
+  --pad:32px;
+  --max:1376px;
 }
 
 *{box-sizing:border-box;min-width:0}
@@ -140,7 +140,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hero__media{position:relative;margin-top:clamp(32px,5vh,52px)}
 .photo{
   position:relative;z-index:1;margin:0;border-radius:32px;overflow:hidden;
-  aspect-ratio:1320/620;background:var(--sand);
+  aspect-ratio:1376/540;background:var(--sand);
 }
 .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 
@@ -285,7 +285,7 @@ html[lang=kk] .h1{font-size:min(5vw,7.8vh,76px)}
 .zs .cta{margin-top:38px}
 .zs .hero__media{margin-top:42px}
 .zs .clip{right:calc(var(--pad) + 58px);top:-137px;width:202px}
-.zs .paint--flower{width:187px;left:calc(var(--pad) - 58px);top:-70px}
+.zs .paint--flower{width:187px;left:calc(var(--pad) - 46px);top:-70px}
 html.zs[lang=kk] .h1{font-size:70px}
 html.zs[lang=kk] .menu{gap:22px;font-size:15px}
 

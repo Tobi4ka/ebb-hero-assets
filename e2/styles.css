@@ -285,7 +285,7 @@ html[lang=kk] .menu a{padding-inline:10px}
   :root{--pad:20px}
   .hero{height:auto;min-height:0;overflow:visible;padding-bottom:20px}
   .bgph{inset:0 0 auto;height:min(118vw,560px)}
-  .bgph img{object-position:38% 50%}
+  .bgph img{object-position:46% 50%}
   .hero::before{height:120px}
   .menu,.soc,.tel{display:none}
   .burger{display:block}

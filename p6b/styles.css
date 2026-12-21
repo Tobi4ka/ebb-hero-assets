@@ -1,0 +1,329 @@
+/* English Baby Boom, первый экран, вариант 6: по Pikkas International Preschool
+
+   Система (решения записаны до вёрстки):
+   Макет 1440×820, от 1280 px script.js масштабирует страницу целиком (как в Тильде). Поля 24.
+   Компьютер: фото во весь экран (девочка в белой шапке с игрушками на фоне логотипа центра, из экрана 1/2),
+     шапка на белой плашке, заголовок по центру внизу белым, как у Pikkas; низ фото чуть притенён
+     тёмно-синим, кнопка белая с жёлтым квадратом. Видео Амины справа под шапкой.
+   Телефон: как экран 2, но строже: сверху фото, ниже тёмно-синий лист с белым текстом, кнопкой и видео.
+   Шрифты: Montserrat 600 (заголовок, меню, кнопка), Roboto 400/500 (текст).
+   Цвета: #0A1030 текст, #0E1A5C кнопка и лист на телефоне, жёлтый #EDB42F только в квадрате кнопки
+     и метке меню. Логотип родной.
+   Радиусы мягче, чем в вариантах 2–5 (просьба Толеби): 6 шапка, кнопка, видео / 4 окна в заголовке,
+     квадрат в кнопке, Рус/Қаз / 12 верх листа на телефоне / 16 окно записи.
+   Окна в заголовке: улыбки со съёмки на уроках (04/0I4A4995, 4688, 5013, 4910, 4577, 5020).
+   Кнопка: при наведении из жёлтого квадрата расходится круг светлее (как заливка в экране 1),
+     стрелка сдвигается вправо.
+   Движение: одна кривая cubic-bezier(.16,1,.3,1).
+*/
+
+@font-face { font-family: 'Montserrat'; src: url(fonts/montserrat.woff2) format('woff2'); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: 'Roboto'; src: url(fonts/roboto.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+
+:root {
+  --ink: #0A1030;    /* текст */
+  --blue: #0E1A5C;   /* кнопка, из палитры маркетолога */
+  --blue-2: #1B2C80; /* кнопка при наведении */
+  --sun: #EDB42F;    /* детали */
+  --studio: #F3F3F1; /* светлый фон под низом фото */
+  --line: rgba(10, 16, 48, .14);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --edge: 24px;
+  --disp: 'Montserrat', system-ui, sans-serif;
+  --text: 'Roboto', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--studio); color: var(--ink);
+  font: 400 18px/1.55 var(--text);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+img, svg, video { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- шапка: белая плашка, как у Pikkas ---------- */
+.top { position: absolute; inset: 0 0 auto; z-index: 60; padding: 20px var(--edge) 0; }
+.top__in {
+  position: relative; height: 64px; padding: 0 12px 0 20px; border-radius: 6px; background: #fff;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 24px;
+}
+.logo { grid-column: 1; justify-self: start; }
+.top__end { grid-column: 3; justify-self: end; }
+.logo img { height: 40px; width: auto; }
+.nav { position: relative; align-self: stretch; display: flex; align-items: center; white-space: nowrap; }
+.nav a { position: relative; z-index: 1; padding: 8px 13px; font: 600 12px/1 var(--disp); text-transform: uppercase; letter-spacing: .07em; transition: opacity .3s; }
+html[lang=kk] .nav a { padding: 8px 9px; letter-spacing: .04em; }
+/* жёлтая метка ездит под пункт, на который навели */
+.nav__dot {
+  position: absolute; bottom: 12px; left: 0; width: 16px; height: 5px; border-radius: 5px; background: var(--sun);
+  opacity: 0; transition: left .5s var(--ease), width .5s var(--ease), opacity .4s var(--ease);
+}
+.top__end { display: flex; align-items: center; gap: 18px; }
+.tel { font: 600 14px/1 var(--disp); letter-spacing: .01em; white-space: nowrap; transition: opacity .3s; }
+.soc { display: flex; gap: 2px; margin-left: -6px; }
+.soc__a { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 4px; transition: opacity .3s; }
+.soc__a svg { width: 21px; height: 21px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.soc__a svg .f { fill: var(--ink); stroke: none; }
+
+/* Рус / Қаз: две равные ячейки, подложка ездит на ширину ячейки (без замеров в JS) */
+.lang { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line); border-radius: 5px; }
+.lang::before {
+  content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 3px;
+  background: var(--ink); transition: transform .6s var(--ease);
+}
+.lang[data-on=kk]::before { transform: translateX(100%); }
+.lang button { position: relative; width: 46px; height: 30px; border-radius: 3px; font: 600 12px/1 var(--disp); text-transform: uppercase; letter-spacing: .05em; transition: color .4s; }
+.lang button[aria-pressed=true] { color: #fff; }
+
+/* кнопка меню: только на телефоне и планшете */
+.mbtn { display: none; width: 44px; height: 44px; border-radius: 4px; background: var(--blue); place-content: center; gap: 4px; }
+.mbtn__l { display: block; width: 18px; height: 1.5px; background: #fff; transition: transform .5s var(--ease), clip-path .5s var(--ease); clip-path: inset(0); }
+.menu-open .mbtn__l:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+.menu-open .mbtn__l:nth-child(2) { clip-path: inset(0 50%); }
+.menu-open .mbtn__l:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+
+/* ---------- меню телефона: белая панель разворачивается сверху вниз под шапкой ---------- */
+.menu { position: fixed; inset: 0; z-index: 50; }
+.menu[hidden] { display: none; }
+.menu__shade { position: absolute; inset: 0; background: rgba(10, 16, 48, .2); opacity: 0; transition: opacity .6s var(--ease); }
+.menu__panel {
+  position: absolute; top: 92px; left: var(--edge); right: var(--edge); bottom: auto;
+  background: #fff; border-radius: 12px; padding: 28px 20px 24px;
+  clip-path: inset(0 0 100% 0 round 12px); transition: clip-path .7s var(--ease);
+}
+.menu.is-open .menu__shade { opacity: 1; }
+.menu.is-open .menu__panel { clip-path: inset(0 0 0 0 round 12px); }
+.menu__main { display: flex; flex-direction: column; align-items: center; }
+.menu__a { padding: 7px 0; font: 600 28px/1.15 var(--disp); letter-spacing: -.02em; }
+.menu__t { display: inline-block; opacity: 0; transform: translateY(40%); transition: opacity .6s var(--ease), transform .9s var(--ease); }
+.menu.is-open .menu__t { opacity: 1; transform: none; transition-delay: calc(.12s + var(--i) * .05s); }
+.menu__foot { display: grid; justify-items: center; gap: 6px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 15px; opacity: 0; transition: opacity .6s var(--ease); }
+.menu.is-open .menu__foot { opacity: 1; transition-delay: .4s; }
+.menu__tel { font: 600 18px var(--disp); }
+.menu__hours { opacity: .65; }
+.menu__soc { display: flex; gap: 24px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- первый экран: фото во весь экран, текст по центру внизу ---------- */
+.hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: var(--studio); }
+html.zs .hero { height: calc(100vh / var(--s)); min-height: 0; }
+.hero__ph { position: absolute; inset: 0; display: block; }
+.hero__ph img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%;
+  opacity: 0; transform: scale(1.05); transform-origin: 50% 30%;
+  transition: opacity 1.4s var(--ease), transform 2.8s var(--ease);
+}
+.is-in .hero__ph img { opacity: 1; transform: none; }
+/* как у Pikkas: белый текст прямо на фото. Низ фото (белый стол и игрушки) чуть притенён тёмно-синим,
+   без светлой подложки (просьба Толеби: светлая полоса внизу не нравится) */
+.hero__ph::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgba(10, 16, 48, 0) 48%, rgba(10, 16, 48, .38) 80%, rgba(10, 16, 48, .48) 100%);
+}
+.hero__in { width: 100%; padding: 0 var(--edge) 40px; display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; }
+.hero__in .kicker, .hero__in .lead, .hero__in .cta__note, .hero__in .h1 .w { text-shadow: 0 1px 22px rgba(10, 16, 48, .45), 0 0 2px rgba(10, 16, 48, .25); }
+.hero__in .kicker, .hero__in .lead, .hero__in .cta__note { text-shadow: 0 1px 12px rgba(10, 16, 48, .6), 0 0 2px rgba(10, 16, 48, .35); }
+.hero .btn { background: #fff; color: var(--ink); }
+.hero .btn__fill { background: #E6E9F3; }
+.hero__in > .kicker, .hero__in > .h1, .hero__in > .lead, .hero__in > .cta { position: relative; z-index: 2; }
+.kicker { margin: 0 0 18px; font: 500 15px/1.4 var(--text); }
+
+.h1 { margin: 0; font: 600 60px/1.08 var(--disp); letter-spacing: -.025em; hyphens: none; font-kerning: normal; }
+html[lang=kk] .h1 { font-size: 54px; }
+.ln { display: flex; justify-content: center; align-items: center; white-space: nowrap; }
+/* окно с фото между словами: ширина и маска открываются из центра, как у Pikkas */
+.pic {
+  display: inline-block; height: .78em; width: 0; margin: 0 .13em; border-radius: 4px; overflow: hidden; vertical-align: -.04em;
+  clip-path: inset(0 50% round 4px);
+  transition: width 1.1s var(--ease) .35s, margin 1.1s var(--ease) .35s, clip-path .9s var(--ease) 0s;
+}
+.pic.on {
+  width: 1.17em; margin: 0 .2em; clip-path: inset(0 0 round 4px);
+  transition: width 1.1s var(--ease), margin 1.1s var(--ease), clip-path 1s var(--ease) .2s;
+}
+.pic img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); transition: transform 1.6s var(--ease); }
+.pic.on img { transform: none; transition-delay: .2s; }
+.sp { display: inline-block; width: .26em; }
+
+/* слово выезжает из-под маски строки */
+.w { display: inline-block; overflow: hidden; padding: .06em .08em .2em; margin: -.06em -.08em -.2em; vertical-align: top; }
+.w > span { display: inline-block; transform: translateY(105%); opacity: 0; transition: transform 1.1s var(--ease), opacity .8s var(--ease); transition-delay: calc(var(--d, 0s) + var(--o, 0s)); }
+.h1.redo .w > span { transform: translateY(105%); opacity: 0; transition: none; }
+.is-in .w > span { transform: none; opacity: 1; }
+
+/* ---------- видео Амины: карточка 9:16 справа под шапкой, на светлой стене; заголовок внизу её не задевает ---------- */
+.vid {
+  position: absolute; z-index: 3; right: calc(var(--edge) + 16px); top: 112px; width: 150px; aspect-ratio: 9 / 16; margin: 0;
+  border-radius: 6px; overflow: hidden; background: #A9A9A7;
+  clip-path: inset(0 50% round 6px); transition: clip-path 1.2s var(--ease) 1.5s, width .7s var(--ease);
+}
+.is-in .vid { clip-path: inset(0 0 round 6px); }
+.vid video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.8s var(--ease) 1.6s; }
+.is-in .vid video { transform: none; }
+.vid::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(10, 16, 48, .6)); pointer-events: none; }
+.vid__cap { position: absolute; z-index: 1; left: 12px; right: 52px; bottom: 12px; color: #fff; font: 500 12px/1.3 var(--text); }
+.vid__snd {
+  position: absolute; z-index: 1; right: 8px; bottom: 8px; width: 36px; height: 36px; border-radius: 4px;
+  background: #fff; color: var(--ink); display: grid; place-items: center; transition: background-color .4s;
+}
+.vid__snd svg { width: 18px; height: 18px; fill: currentColor; }
+.vid__snd svg .s { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.vid__snd .i-on, .vid__snd[aria-pressed=true] .i-off { display: none; }
+.vid__snd[aria-pressed=true] .i-on { display: block; }
+@media (hover: hover) and (pointer: fine) { .vid__snd:hover { background: var(--sun); } }
+
+.lead { margin: 22px 0 0; max-width: 900px; font-size: 18px; line-height: 1.5; text-wrap: balance; }
+.cta { margin-top: 30px; display: grid; justify-items: center; gap: 10px; }
+.cta__note { margin: 0; font-size: 14px; }
+
+/* ---------- кнопка: тёмно-синяя с жёлтым квадратом; наведение как в экране 1 ----------
+   из жёлтого квадрата расходится круг чуть светлее и заливает кнопку, стрелка сдвигается вправо */
+.btn {
+  --sq: 44px;
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; height: 60px; padding: 0 8px 0 0;
+  border-radius: 6px; overflow: hidden; background: var(--blue); color: #fff;
+}
+.btn__fill {
+  position: absolute; inset: 0; z-index: -1; background: var(--blue-2);
+  clip-path: circle(0 at calc(100% - 30px) 50%); transition: clip-path .75s var(--ease);
+}
+.btn__txt { padding: 0 26px 0 28px; font: 600 15px/1.3 var(--disp); letter-spacing: .01em; white-space: nowrap; }
+.btn__sq {
+  flex: none; width: var(--sq); height: var(--sq); border-radius: 4px; background: var(--sun); color: var(--ink);
+  display: grid; place-items: center;
+}
+.btn__sq svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .6s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .nav:hover .nav__dot { opacity: 1; }
+  .tel:hover, .soc__a:hover { opacity: .45; }
+  .btn:hover .btn__fill { clip-path: circle(140% at calc(100% - 30px) 50%); }
+  .btn:hover .btn__sq svg { transform: translateX(4px); }
+}
+
+/* ---------- появление: лесенкой, с лёгким размытием ---------- */
+.rise { opacity: 0; transform: translateY(18px); filter: blur(10px); transition: opacity 1s var(--ease), transform 1.1s var(--ease), filter 1s var(--ease); transition-delay: var(--d, 0s); }
+.is-in .rise { opacity: 1; transform: none; filter: blur(0); }
+.top__in.rise { --d: .1s; }
+.kicker.rise { --d: .25s; }
+.lead.rise { --d: .9s; }
+.cta.rise { --d: 1.05s; }
+.is-in .kicker.rise { opacity: .8; }
+.is-in .lead.rise { opacity: .85; }
+.cta__note { opacity: .8; }
+
+/* ---------- окно записи ---------- */
+.dlg {
+  width: min(520px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 44px 40px 36px; border: 0; border-radius: 16px;
+  background: #fff; color: var(--ink); overflow: auto;
+}
+.dlg::backdrop { background: rgba(10, 16, 48, .45); }
+.dlg[open] { animation: dlg-in .7s var(--ease); }
+.dlg[open]::backdrop { animation: fade .5s var(--ease); }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+@keyframes fade { from { opacity: 0; } }
+.dlg__x { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; transition: background-color .4s; }
+.dlg__x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+@media (hover: hover) { .dlg__x:hover { background: rgba(10, 16, 48, .06); } }
+.dlg__t { margin: 0 0 22px; font: 600 30px/1.1 var(--disp); letter-spacing: -.02em; padding-right: 36px; }
+.dlg__list { margin: 0 0 22px; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 16px; line-height: 1.45; }
+.dlg__list li { padding-left: 22px; position: relative; }
+.dlg__list li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 8px; height: 8px; border-radius: 2px; background: var(--sun); }
+.dlg__price { display: flex; align-items: baseline; gap: 10px; margin: 0 0 22px; font-size: 16px; }
+.dlg__price i { flex: 1; border-bottom: 1px dashed var(--line); }
+.dlg__price b { font-weight: 500; font-size: 18px; }
+.dlg__fields { display: grid; gap: 10px; margin-bottom: 14px; }
+.fld { width: 100%; height: 56px; padding: 0 18px; border: 1px solid var(--line); border-radius: 10px; font: 400 17px var(--text); color: var(--ink); background: #fff; transition: border-color .4s; }
+.fld::placeholder { color: rgba(10, 16, 48, .45); }
+.fld:focus { outline: none; border-color: var(--ink); }
+.chk { display: flex; gap: 10px; align-items: center; margin-bottom: 22px; font-size: 14px; opacity: .7; cursor: pointer; }
+.chk input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
+.btn--wide { width: 100%; }
+.btn--wide .btn__txt { flex: 1; text-align: center; padding: 0 12px; }
+.dlg__txt { margin: 0 0 22px; font-size: 16px; opacity: .75; }
+.dlg__steps { margin: 0 0 28px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
+.dlg__steps li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; font-size: 15px; line-height: 1.4; }
+.dlg__steps li::before { content: counter(s); grid-row: span 2; width: 36px; height: 36px; border-radius: 8px; background: var(--ink); color: #fff; display: grid; place-items: center; font: 600 15px var(--disp); }
+.dlg__steps b { font-weight: 500; font-size: 16px; }
+.dlg__steps span { opacity: .7; }
+html.dlg-open { overflow: hidden; }
+
+/* ---------- масштаб на компьютере ---------- */
+html.zs .menu { width: calc(100vw / var(--s)); height: calc(100vh / var(--s)); }
+
+/* ---------- планшет и телефон ---------- */
+@media (max-width: 1279px) {
+  .h1 { font-size: clamp(34px, 4.7vw, 60px); }
+  html[lang=kk] .h1 { font-size: clamp(30px, 4.2vw, 54px); }
+}
+@media (max-width: 1199px) {
+  .nav { display: none; }
+  .mbtn { display: grid; }
+  .vid { width: 130px; }
+}
+@media (max-width: 1023px) {
+  .vid__cap { display: none; }
+}
+@media (max-width: 767px) {
+  :root { --edge: 12px; }
+  .top { padding-top: 12px; }
+  .top__in { height: 60px; padding: 0 8px 0 14px; }
+  .logo img { height: 34px; }
+  .top__end { gap: 10px; }
+  .tel, .soc { display: none; }
+  .lang button { width: 40px; height: 28px; font-size: 11px; }
+  .menu__panel { top: 80px; }
+  /* телефон, как экран 2: шапка на белом, ниже фото, на него заезжает тёмно-синий лист с текстом и видео */
+  .hero { display: block; height: auto; min-height: 0; padding-top: 84px; background: #fff; }
+  html.zs .hero { height: auto; }
+  .hero__ph { position: relative; inset: auto; aspect-ratio: 1 / 1.04; overflow: hidden; }
+  .hero__ph img { object-position: 50% 0; }
+  .hero__ph::after { display: none; }
+  .hero__in {
+    position: relative; z-index: 2; margin-top: -18px; padding: 30px 20px 20px; border-radius: 12px 12px 0 0;
+    background: var(--blue); color: #fff; align-items: flex-start; text-align: left;
+  }
+  .ln { justify-content: flex-start; }
+  .kicker { color: rgba(255, 255, 255, .72); }
+  .lead { color: rgba(255, 255, 255, .84); }
+  .cta { justify-items: stretch; }
+  .hero__in .cta__note { color: rgba(255, 255, 255, .66); text-align: center; }
+  .hero__in .kicker, .hero__in .lead, .hero__in .cta__note, .hero__in .h1 .w { text-shadow: none; }
+  .hero .btn__fill { display: none; }
+  /* видео на телефоне на всю ширину листа, в исходном соотношении 9:16 */
+  .vid { position: relative; right: auto; top: auto; width: 100%; margin-top: 24px; border-radius: 6px; }
+  .vid__cap { display: block; font-size: 14px; left: 14px; right: 60px; bottom: 16px; }
+  .vid__snd { width: 40px; height: 40px; right: 12px; bottom: 12px; }
+  .kicker { font-size: 14px; margin-bottom: 14px; }
+  .h1 { font-size: calc((100vw - 40px) / 8.4); line-height: 1.1; }
+  html[lang=kk] .h1 { font-size: calc((100vw - 40px) / 10.2); }
+  .lead { margin-top: 16px; font-size: 16px; }
+  .cta { margin-top: 24px; width: 100%; }
+  .cta .btn { width: 100%; }
+  .cta .btn .btn__txt { flex: 1; text-align: center; padding: 0 12px; }
+  .btn { height: 56px; --sq: 42px; }
+  .dlg { padding: 40px 22px 26px; }
+  .dlg__t { font-size: 24px; }
+}
+@media (max-width: 359px) {
+  .btn__txt { font-size: 14px; letter-spacing: 0; }
+  .cta .btn .btn__txt { padding: 0 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
+}
+
+
+/* ===== Копия в фирменном стиле маркетолога (21.12) =====
+   Заголовок: Dela Gothic One (бесплатный, OFL). В нём нет казахских букв, поэтому в kk заголовок Roboto 800.
+   Цвета маркетолога: тёмно-синий #0E1A5C (текст), бордовый #771036 (кнопка), жёлтый #EDB42F (квадрат у кнопки). */
+@font-face { font-family: 'Dela Gothic One'; src: url(fonts/dela-gothic-one.woff2) format('woff2'); font-weight: 400; font-display: swap; size-adjust: 88%; }
+:root { --ink: #0E1A5C; --blue: #771036; --blue-2: #8E1D49; --h1f: 'Dela Gothic One', 'Roboto', sans-serif; }
+.h1 { font-family: var(--h1f); font-weight: 400; letter-spacing: -.01em; }
+html[lang=kk] .h1 { font-family: 'Roboto', sans-serif; font-weight: 800; letter-spacing: -.03em; }
+/* компьютер: кнопка бордовая маркетолога, на телефоне белая на бордовом листе */
+@media (min-width: 768px) { .hero .btn { background: var(--blue); color: #fff; } .hero .btn__fill { background: var(--blue-2); } }

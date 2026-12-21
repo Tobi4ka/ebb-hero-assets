@@ -2,10 +2,12 @@
 #                                          python build_pikkas.py body <hashA> <hashB> -> body.html и загрузчики
 import sys, os, re, shutil
 D=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(D)
-MAP={'p3':'pikkas-3','p5':'pikkas-5','p6':'pikkas-6','p3b':'pikkas-3-brend','p5b':'pikkas-5-brend','p6b':'pikkas-6-brend'}
+MAP={'p3':'pikkas-3','p5':'pikkas-5','p6':'pikkas-6','p3b':'pikkas-3-brend','p5b':'pikkas-5-brend','p6b':'pikkas-6-brend','p3i':'pikkas-3-involve'}
 G='https://cdn.jsdelivr.net/gh/Tobi4ka/ebb-hero-assets@'
 mode=sys.argv[1]
+ONLY=sys.argv[2:] if mode=='assets' else sys.argv[4:]
 for k,src in MAP.items():
+    if ONLY and k not in ONLY: continue
     s=os.path.join(R,src); d=os.path.join(D,k)
     if mode=='assets':
         if os.path.exists(d): shutil.rmtree(d)

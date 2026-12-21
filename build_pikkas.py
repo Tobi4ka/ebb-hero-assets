@@ -2,7 +2,7 @@
 #                                          python build_pikkas.py body <hashA> <hashB> -> body.html и загрузчики
 import sys, os, re, shutil
 D=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(D)
-MAP={'p3':'pikkas-3','p5':'pikkas-5','p6':'pikkas-6','p3b':'pikkas-3-brend','p5b':'pikkas-5-brend','p6b':'pikkas-6-brend','p3i':'pikkas-3-involve'}
+MAP={'p3':'pikkas-3','p5':'pikkas-5','p6':'pikkas-6','p3b':'pikkas-3-brend','p5b':'pikkas-5-brend','p6b':'pikkas-6-brend','p3i':'pikkas-3-involve','p5i':'pikkas-5-involve','p6i':'pikkas-6-involve'}
 G='https://cdn.jsdelivr.net/gh/Tobi4ka/ebb-hero-assets@'
 mode=sys.argv[1]
 ONLY=sys.argv[2:] if mode=='assets' else sys.argv[4:]

@@ -131,6 +131,7 @@ html[lang=kk] .nav a { padding: 8px 9px; letter-spacing: .04em; }
 html[lang=kk] .h1 { font-size: 46px; }
 .ln { display: flex; justify-content: flex-start; align-items: center; white-space: nowrap; }
 .ln > .pic:first-child { margin-left: 0; }
+.ln > .pic:first-child:not(.on) { margin: 0; }   /* закрытое окно в начале строки не сдвигает её вправо */
 /* окно с фото между словами: ширина и маска открываются из центра, как у Pikkas */
 .pic {
   display: inline-block; height: .78em; width: 0; margin: 0 .13em; border-radius: 10px; overflow: hidden; vertical-align: -.04em;

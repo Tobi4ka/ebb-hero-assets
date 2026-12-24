@@ -33,7 +33,7 @@ else:
     docs=''
     for n in ('politika','soglasie'):
         m=re.search(r'<main>.*?</main>',rd(S+f'/{n}.html'),re.S).group(0)
-        m,k=re.subn(r',(\s|&nbsp;)*ИИН(\s|&nbsp;)*850714400163','',m); assert k==1 and '850714400163' not in m and '</script' not in m
+        m,k=re.subn(r',(\s|&nbsp;)*ИИН(\s|&nbsp;)*\d{12}','',m); assert k==1 and not re.search(r'\d{12}',m) and '</script' not in m
         docs+=f'<script type="text/plain" id="d-{n}">{m}</script>\n'
     ld=(f'<link rel="stylesheet" href="{B}/styles.css">\n{docs}<div id="ebb-root" style="min-height:100vh;background:#BCBCBA"></div>\n'
         f'<script>(async()=>{{const B="{B}",E=document.documentElement;E.classList.add("js");E.lang="ru";const t=await(await fetch(B+"/body.html")).text();'

@@ -2,7 +2,7 @@
 #                                          python build_pikkas.py body <hashA> <hashB> -> body.html и загрузчики
 import sys, os, re, shutil
 D=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(D)
-MAP={'p3':'pikkas-3','p5':'pikkas-5','p6':'pikkas-6','p3b':'pikkas-3-brend','p5b':'pikkas-5-brend','p6b':'pikkas-6-brend','p3i':'pikkas-3-involve','p5i':'pikkas-5-involve','p6i':'pikkas-6-involve'}
+MAP={'p3':'pikkas-3','p5':'pikkas-5','p6':'pikkas-6','p3b':'pikkas-3-brend','p5b':'pikkas-5-brend','p6b':'pikkas-6-brend','p3i':'pikkas-3-involve','p5i':'pikkas-5-involve','p6i':'pikkas-6-involve','pe':'pervyy-ekran'}
 G='https://cdn.jsdelivr.net/gh/Tobi4ka/ebb-hero-assets@'
 mode=sys.argv[1]
 ONLY=sys.argv[2:] if mode=='assets' else sys.argv[4:]
@@ -28,7 +28,7 @@ for k,src in MAP.items():
         assert '"img/' not in body and 'url(img' not in body, k
         body=re.sub(r'\s+',' ',body).strip()
         open(os.path.join(d,'body.html'),'w',encoding='utf-8').write(body)
-        bg={'p3':'#BCBCBA','p5':'#E0E0DE','p6':'#F3F3F1'}[k[:2]]
+        bg={'p3':'#BCBCBA','p5':'#E0E0DE','p6':'#F3F3F1','pe':'#BCBCBA'}[k[:2]]
         ld=(f'<link rel="stylesheet" href="{G}{A}/{k}/styles.css"><div id="ebb-root" style="min-height:100vh;background:{bg}"></div>'
             f'<script>(async()=>{{const G="{G}",r=await fetch(G+"{B}/{k}/body.html");document.getElementById("ebb-root").outerHTML=await r.text();'
             f'const s=document.createElement("script");s.src=G+"{A}/{k}/script.js";document.body.appendChild(s)}})()</script>')
